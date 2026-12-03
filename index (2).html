@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faso Grill – Fast-food à Ouagadougou</title>
+<meta name="description" content="Burgers, poulet braisé, brochettes et boissons fraîches. Commandez sur WhatsApp, à emporter ou en livraison.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--jaune:#FFC83D;--vert:#0F3B2E;--rouge:#D7261E;--blanc:#fff;--gris:#54625b;--ligne:#e4e0d2;--fond:#fffdf6}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{font:400 1rem/1.5 Figtree,system-ui,sans-serif;color:var(--vert);background:var(--fond);padding-bottom:96px}
+h1,h2,.nom{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--rouge);outline-offset:2px}
+.hero{background:var(--jaune);padding:2.5rem 1.25rem 2rem}
+.wrap{max-width:760px;margin:0 auto}
+.hero .nom{font-weight:800;font-size:1.1rem}
+.hero h1{font-weight:800;font-size:clamp(2.6rem,10vw,4.8rem);line-height:.98;letter-spacing:-.02em;margin:1.25rem 0 1rem;max-width:11ch}
+.hero p{max-width:34ch;font-size:1.1rem}
+.infos{display:grid;gap:.25rem;margin-top:1.5rem;font-weight:600}
+.infos span{font-weight:400}
+nav{position:sticky;top:0;z-index:5;background:var(--vert);overflow-x:auto;white-space:nowrap}
+nav .wrap{display:flex;gap:.25rem;padding:.5rem 1.25rem}
+nav a{color:var(--blanc);text-decoration:none;padding:.5rem .9rem;border-radius:99px;font-weight:600}
+nav a:hover{background:rgba(255,255,255,.14)}
+main{padding:0 1.25rem}
+section{padding-top:2.25rem}
+h2{font-weight:800;font-size:1.9rem;margin-bottom:.5rem}
+.plat{display:grid;grid-template-columns:1fr auto;gap:.25rem 1rem;padding:1rem 0;border-bottom:1px solid var(--ligne);align-items:center}
+.plat h3{font:600 1.05rem Figtree,sans-serif}
+.plat p{color:var(--gris);font-size:.95rem;grid-column:1}
+.prix{font-weight:600;color:var(--rouge);white-space:nowrap}
+.qte{display:flex;align-items:center;gap:.6rem;grid-row:1/3;grid-column:2;justify-self:end;flex-direction:column;align-items:flex-end}
+.stepper{display:flex;align-items:center;gap:.5rem}
+.stepper button{width:40px;height:40px;border-radius:50%;border:2px solid var(--vert);background:var(--blanc);color:var(--vert);font-size:1.25rem;line-height:1;cursor:pointer}
+.stepper button.plus{background:var(--vert);color:var(--blanc)}
+.stepper output{min-width:1.4ch;text-align:center;font-weight:600}
+.epuise{color:var(--gris);font-weight:600;font-size:.9rem}
+.plat.off h3,.plat.off p{opacity:.55}
+footer{margin-top:3rem;background:var(--vert);color:var(--blanc);padding:2rem 1.25rem}
+footer .wrap{display:grid;gap:.4rem}
+#barre{position:fixed;left:0;right:0;bottom:0;background:var(--blanc);border-top:2px solid var(--vert);padding:.75rem 1.25rem calc(.75rem + env(safe-area-inset-bottom,0px));transform:translateY(110%);transition:transform .25s}
+#barre.on{transform:none}
+#barre .wrap{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;justify-content:space-between}
+#barre .total{font-weight:600}
+#barre select{font:inherit;padding:.6rem;border:2px solid var(--vert);border-radius:8px;background:var(--blanc);color:var(--vert)}
+#envoyer{font:600 1rem Figtree,sans-serif;background:var(--rouge);color:var(--blanc);border:0;border-radius:8px;padding:.8rem 1.1rem;cursor:pointer}
+@media(prefers-reduced-motion:reduce){#barre{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="nom" id="r-nom"></div>
+    <h1>Faim&nbsp;? Commandez en deux minutes.</h1>
+    <p id="r-accroche"></p>
+    <div class="infos">
+      <div>Ouvert <span id="r-horaires"></span></div>
+      <div>Adresse <span id="r-adresse"></span></div>
+    </div>
+  </div>
+</header>
+
+<nav aria-label="Catégories du menu"><div class="wrap" id="nav"></div></nav>
+<main><div class="wrap" id="menu"></div></main>
+
+<footer>
+  <div class="wrap">
+    <strong id="f-nom"></strong>
+    <span id="f-adresse"></span>
+    <a id="f-tel" href="#"></a>
+    <a id="f-wa" href="#">Écrire sur WhatsApp</a>
+  </div>
+</footer>
+
+<div id="barre" role="region" aria-label="Ma commande">
+  <div class="wrap">
+    <div class="total"><span id="nb"></span> · <span id="tot"></span></div>
+    <select id="mode" aria-label="Mode de retrait">
+      <option>À emporter</option>
+      <option>Livraison</option>
+      <option>Sur place</option>
+    </select>
+    <button id="envoyer" type="button">Envoyer sur WhatsApp</button>
+  </div>
+</div>
+
+<script>
+/* ===== À MODIFIER POUR CHAQUE CLIENT ===== */
+const RESTAURANT = {
+  nom: "Faso Grill",
+  accroche: "Burgers, poulet braisé et brochettes, préparés à la commande.",
+  horaires: "tous les jours, de 10 h à 22 h",
+  adresse: "Avenue Kwame N’Krumah, Ouagadougou",
+  telephone: "+22670000000",   // numéro affiché
+  whatsapp: "22670000000",     // sans + ni espaces
+  devise: "FCFA"
+};
+const PLATS = [
+  { cat: "Burgers", nom: "Burger classique", desc: "Bœuf, salade, tomate, sauce maison.", prix: 2500, dispo: true },
+  { cat: "Burgers", nom: "Burger poulet croustillant", desc: "Poulet pané, oignons, sauce piquante.", prix: 2800, dispo: true },
+  { cat: "Burgers", nom: "Double burger", desc: "Deux steaks, fromage, frites.", prix: 3800, dispo: false },
+  { cat: "Grillades", nom: "Poulet braisé (demi)", desc: "Mariné, braisé au charbon, avec attiéké ou frites.", prix: 3500, dispo: true },
+  { cat: "Grillades", nom: "Brochettes de bœuf (5)", desc: "Servies avec oignons et piment.", prix: 2000, dispo: true },
+  { cat: "Grillades", nom: "Poisson braisé", desc: "Capitaine, accompagnement au choix.", prix: 4500, dispo: true },
+  { cat: "Boissons", nom: "Bissap", desc: "Fait maison, bien frais.", prix: 500, dispo: true },
+  { cat: "Boissons", nom: "Jus de gingembre", desc: "Pressé le matin.", prix: 500, dispo: true },
+  { cat: "Boissons", nom: "Eau minérale", desc: "50 cl.", prix: 300, dispo: true }
+];
+/* ========================================= */
+
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("fr-FR").replace(/\u202f/g, " ") + " " + RESTAURANT.devise;
+const qte = PLATS.map(() => 0);
+
+function afficherInfos() {
+  const r = RESTAURANT;
+  document.title = r.nom + " – Fast-food à Ouagadougou";
+  $("r-nom").textContent = r.nom; $("f-nom").textContent = r.nom;
+  $("r-accroche").textContent = r.accroche;
+  $("r-horaires").textContent = r.horaires;
+  $("r-adresse").textContent = r.adresse; $("f-adresse").textContent = r.adresse;
+  $("f-tel").textContent = r.telephone; $("f-tel").href = "tel:" + r.telephone;
+  $("f-wa").href = "https://wa.me/" + r.whatsapp;
+}
+
+function afficherMenu() {
+  const cats = [...new Set(PLATS.map(p => p.cat))];
+  $("nav").innerHTML = cats.map((c, i) => `<a href="#cat${i}">${c}</a>`).join("");
+  $("menu").innerHTML = cats.map((c, i) => `
+    <section id="cat${i}"><h2>${c}</h2>
+    ${PLATS.map((p, k) => p.cat !== c ? "" : `
+      <div class="plat ${p.dispo ? "" : "off"}">
+        <h3>${p.nom}</h3>
+        <div class="qte">
+          <span class="prix">${fmt(p.prix)}</span>
+          ${p.dispo ? `<div class="stepper">
+            <button type="button" data-k="${k}" data-d="-1" aria-label="Retirer ${p.nom}">−</button>
+            <output id="q${k}">0</output>
+            <button type="button" class="plus" data-k="${k}" data-d="1" aria-label="Ajouter ${p.nom}">+</button>
+          </div>` : `<span class="epuise">Épuisé</span>`}
+        </div>
+        <p>${p.desc}</p>
+      </div>`).join("")}
+    </section>`).join("");
+}
+
+function majBarre() {
+  const n = qte.reduce((a, b) => a + b, 0);
+  const t = qte.reduce((a, q, k) => a + q * PLATS[k].prix, 0);
+  $("nb").textContent = n + (n > 1 ? " articles" : " article");
+  $("tot").textContent = fmt(t);
+  $("barre").classList.toggle("on", n > 0);
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button[data-k]");
+  if (!b) return;
+  const k = +b.dataset.k;
+  qte[k] = Math.max(0, qte[k] + +b.dataset.d);
+  $("q" + k).textContent = qte[k];
+  majBarre();
+});
+
+$("envoyer").addEventListener("click", () => {
+  const lignes = qte.map((q, k) => q ? `• ${q} × ${PLATS[k].nom} (${fmt(q * PLATS[k].prix)})` : "").filter(Boolean);
+  const total = qte.reduce((a, q, k) => a + q * PLATS[k].prix, 0);
+  const msg = `Bonjour ${RESTAURANT.nom}, je voudrais commander :\n${lignes.join("\n")}\n\nTotal : ${fmt(total)}\nMode : ${$("mode").value}\nMon nom :`;
+  window.open("https://wa.me/" + RESTAURANT.whatsapp + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+});
+
+afficherInfos(); afficherMenu(); majBarre();
+</script>
+</body>
+</html>
